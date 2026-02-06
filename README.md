@@ -1,24 +1,26 @@
 # Real-Time Voice Insurance Eligibility Agent
 
-A deterministic, real-time voice agent for insurance eligibility verification, designed for **reliability in real phone-call conditions**.
+A deterministic, real-time voice agent for insurance eligibility verification, built for **reliability in real phone-call conditions**.
 
 The system integrates **LiveKit (WebRTC)** for real-time audio streaming, **Whisper ASR**, **LangGraph** for structured conversation control, and **Text-to-Speech**, with explicit safeguards against noisy ASR, partial answers, and uncontrolled LLM behavior.
 
 ---
 
+## Architecture Overview (Visual)
+
+![Architecture Overview](assets/architecture.png)
+
+---
+
 ## Why This Project
 
-Most voice-agent demos fail in real-world calls due to:
-- noisy ASR output
-- interruptions and partial responses
-- free-form LLM loops
-- hallucinated or inferred data
+Most voice-agent demos fail in real-world calls due to noisy ASR, interruptions, partial answers, and free-form LLM loops.
 
-This project focuses on **production-oriented reliability**:
+This project focuses on **production reliability**:
 - deterministic state transitions
-- explicit confidence gating before state mutation
+- confidence gating before state mutation
 - structured, audit-friendly transcripts
-- no assumptions or inferred eligibility data
+- zero inferred or assumed eligibility data
 
 ---
 
@@ -36,9 +38,9 @@ flowchart LR
     H --> I[Agent Text Response]
     I --> J[Text-to-Speech]
     J --> K[Audio Playback]
-```
+LangGraph Conversation Control
+Conversation flow is governed by a LangGraph state machine, not autonomous free-form agents.
 
-```mermaid
 stateDiagram-v2
     [*] --> Preprocessor
 
@@ -56,27 +58,33 @@ stateDiagram-v2
 
     CheckMissingFields --> EndCall: no_missing_fields
     CheckMissingFields --> [*]: still_missing_fields
-```
+How Reliability Is Enforced
+Low-confidence ASR turns do not mutate conversation state
 
-## Core Design Principles
+Eligibility fields advance only on high-confidence answers
 
-- Deterministic state management using LangGraph
-- Preprocessor gate before mutating conversation state
-- Explicit missing-field tracking (no inference, no guessing)
-- Audit-friendly transcripts for debugging and review
+Agent never infers or guesses missing information
 
-## Eligibility Fields Tracked
+Conversation ends only when all required fields are resolved
 
-- Eligibility status
-- Termination date
-- Copay
-- Coinsurance
-- Deductible
-- Maximum out-of-pocket (MOOP)
-- Prior authorization requirement
+All turns are stored as structured, auditable transcripts
 
-## Project Structure
-```
+Eligibility Fields Tracked
+Eligibility status
+
+Termination date
+
+Copay
+
+Coinsurance
+
+Deductible
+
+Maximum out-of-pocket (MOOP)
+
+Prior authorization requirement
+
+Project Structure
 app/
 +-- agent/
 ¦   +-- graph.py           # LangGraph state machine
@@ -89,41 +97,38 @@ app/
 +-- livekit/
 ¦   +-- client.py          # LiveKit real-time audio client
 ¦   +-- token.py           # Token generation
-```
+Running Locally
+Requirements
+Python 3.10+
 
-## Running Locally
+LiveKit server (local or cloud)
 
-### Requirements
-- Python 3.10+
-- LiveKit server (local or cloud)
-- OpenAI API key
+OpenAI API key
 
-### Environment Variables
-```
+Environment Variables
 OPENAI_API_KEY=your_openai_key
 LIVEKIT_API=your_livekit_key
 LIVEKIT_API_SECRET=your_livekit_secret
 LIVEKIT_URL=wss://your-livekit-url
-```
-
-### Run
-```
+Run
 python app/livekit/token.py
 python app/livekit/client.py
-```
-
 Join the LiveKit room as the insurance representative and speak normally.
 
-## Current Limitations
+Current Limitations
+No ASR model fine-tuning (uses Whisper as-is)
 
-- No ASR model fine-tuning (uses Whisper as-is)
-- No personalization or long-term memory
-- No horizontal scaling or multi-call orchestration
-- Evaluation harness is currently synthetic / manual
+No personalization or long-term memory
 
-## Planned Improvements
+No horizontal scaling or multi-call orchestration
 
-- ASR confidence calibration and repair loop
-- Automated conversation evaluation framework
-- Human-in-the-loop review triggers
-- Latency and cost benchmarking across models
+Evaluation harness is currently synthetic / manual
+
+Planned Improvements
+ASR confidence calibration and repair loop
+
+Automated conversation evaluation framework
+
+Human-in-the-loop review triggers
+
+Latency and cost benchmarking across models
