@@ -52,7 +52,8 @@ flowchart LR
     J --> K
 ```
 
-LangGraph Conversation Control
+## LangGraph Conversation Control
+
 Conversation flow is governed by a LangGraph state machine, not autonomous free-form agents.
 
 ```mermaid
@@ -75,33 +76,27 @@ stateDiagram-v2
     CheckMissingFields --> [*]: still_missing_fields
 ```
 
-How Reliability Is Enforced
-Low-confidence ASR turns do not mutate conversation state
+## How Reliability Is Enforced
 
-Eligibility fields advance only on high-confidence answers
+- Low-confidence ASR turns do not mutate conversation state
+- Eligibility fields advance only on high-confidence answers
+- Agent never infers or guesses missing information
+- Conversation ends only when all required fields are resolved
+- All turns are stored as structured, auditable transcripts
 
-Agent never infers or guesses missing information
+## Eligibility Fields Tracked
 
-Conversation ends only when all required fields are resolved
+- Eligibility status
+- Termination date
+- Copay
+- Coinsurance
+- Deductible
+- Maximum out-of-pocket (MOOP)
+- Prior authorization requirement
 
-All turns are stored as structured, auditable transcripts
+## Project Structure
 
-Eligibility Fields Tracked
-Eligibility status
-
-Termination date
-
-Copay
-
-Coinsurance
-
-Deductible
-
-Maximum out-of-pocket (MOOP)
-
-Prior authorization requirement
-
-Project Structure
+```text
 app/
 +-- agent/
 ¦   +-- graph.py           # LangGraph state machine
@@ -114,43 +109,44 @@ app/
 +-- livekit/
 ¦   +-- client.py          # LiveKit real-time audio client
 ¦   +-- token.py           # Token generation
-Running Locally
-Requirements
-Python 3.10+
+```
 
-LiveKit server (local or cloud)
+## Running Locally
 
-OpenAI API key
+### Requirements
 
-Environment Variables
+- Python 3.10+
+- LiveKit server (local or cloud)
+- OpenAI API key
+
+### Environment Variables
+
+```env
 OPENAI_API_KEY=your_openai_key
 LIVEKIT_API=your_livekit_key
 LIVEKIT_API_SECRET=your_livekit_secret
 LIVEKIT_URL=wss://your-livekit-url
-Run
+```
+
+### Run
+
+```bash
 python app/livekit/token.py
 python app/livekit/client.py
+```
+
 Join the LiveKit room as the insurance representative and speak normally.
 
-Current Limitations
-No ASR model fine-tuning (uses Whisper as-is)
+## Current Limitations
 
-No personalization or long-term memory
+- No ASR model fine-tuning (uses Whisper as-is)
+- No personalization or long-term memory
+- No horizontal scaling or multi-call orchestration
+- Evaluation harness is currently synthetic / manual
 
-No horizontal scaling or multi-call orchestration
+## Planned Improvements
 
-Evaluation harness is currently synthetic / manual
-
-Planned Improvements
-ASR confidence calibration and repair loop
-
-Automated conversation evaluation framework
-
-Human-in-the-loop review triggers
-
-Latency and cost benchmarking across models
-
-
-
-
----
+- ASR confidence calibration and repair loop
+- Automated conversation evaluation framework
+- Human-in-the-loop review triggers
+- Latency and cost benchmarking across models
