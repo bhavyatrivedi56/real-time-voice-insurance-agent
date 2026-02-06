@@ -28,26 +28,41 @@ This project focuses on **production reliability**:
 
 ```mermaid
 flowchart LR
-    A[Insurance Rep<br/>Audio Input] --> B[LiveKit<br/>WebRTC Audio Stream]
-    B --> C[Audio Buffering<br/>+ Silence Detection]
-    C --> D[Whisper ASR]
-    D --> E[ASR Text]
-    E --> F[Preprocessor<br/>Intent + Confidence]
-    F -->|Low confidence| G[Repeat Request]
-    F -->|High confidence| H[LangGraph State Machine]
-    H --> I[Agent Text Response]
-    I --> J[Text-to-Speech]
-    J --> K[Audio Playback]
+    A["Insurance Rep<br/>Audio Input"]
+    B["LiveKit<br/>WebRTC Audio Stream"]
+    C["Audio Buffering<br/>+ Silence Detection"]
+    D["Whisper ASR"]
+    E["ASR Text"]
+    F["Preprocessor<br/>Intent + Confidence"]
+    G["Repeat Request"]
+    H["LangGraph State Machine"]
+    I["Agent Text Response"]
+    J["Text-to-Speech"]
+    K["Audio Playback"]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F -->|Low confidence| G
+    F -->|High confidence| H
+    H --> I
+    I --> J
+    J --> K
+```
+
 LangGraph Conversation Control
 Conversation flow is governed by a LangGraph state machine, not autonomous free-form agents.
 
+```mermaid
 stateDiagram-v2
     [*] --> Preprocessor
 
     Preprocessor --> RepeatRequest: low_confidence
-    Preprocessor --> HandlePatientInfo: insurance_asks_patient_info
+    Preprocessor --> HandlePatientInfo: patient_info_requested
     Preprocessor --> SmallTalk: generic_turn
-    Preprocessor --> AskNextQuestion: otherwise
+    Preprocessor --> AskNextQuestion: default
 
     RepeatRequest --> AdvanceMissingFields
     HandlePatientInfo --> AdvanceMissingFields
@@ -58,6 +73,8 @@ stateDiagram-v2
 
     CheckMissingFields --> EndCall: no_missing_fields
     CheckMissingFields --> [*]: still_missing_fields
+```
+
 How Reliability Is Enforced
 Low-confidence ASR turns do not mutate conversation state
 
@@ -132,3 +149,8 @@ Automated conversation evaluation framework
 Human-in-the-loop review triggers
 
 Latency and cost benchmarking across models
+
+
+
+
+---
