@@ -6,12 +6,6 @@ The system integrates **LiveKit (WebRTC)** for real-time audio streaming, **Whis
 
 ---
 
-## Architecture Overview (Visual)
-
-![Architecture Overview](assets/architecture.png)
-
----
-
 ## Why This Project
 
 Most voice-agent demos fail in real-world calls due to noisy ASR, interruptions, partial answers, and free-form LLM loops.
