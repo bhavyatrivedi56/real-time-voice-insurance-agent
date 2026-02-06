@@ -144,3 +144,8 @@ Join the LiveKit room as the insurance representative and speak normally.
 - Automated conversation evaluation framework
 - Human-in-the-loop review triggers
 - Latency and cost benchmarking across models
+### Optional: CLI Demo (Text-Only)
+
+```bash
+python demo_cli.py
+```
