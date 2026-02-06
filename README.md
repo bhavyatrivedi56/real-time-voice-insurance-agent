@@ -66,3 +66,24 @@ flowchart LR
 ## Notes
 - `.env` contains secrets and should never be committed.
 - The agent uses a deterministic question order (no extraction).
+## Running Locally
+
+### Requirements
+- Python 3.10+
+- LiveKit server (local or cloud)
+- OpenAI API key
+
+### Environment Variables
+
+```env
+OPENAI_API_KEY=your_openai_key
+LIVEKIT_API=your_livekit_key
+LIVEKIT_API_SECRET=your_livekit_secret
+LIVEKIT_URL=wss://your-livekit-url
+
+Run
+python app/livekit/token.py
+python app/livekit/client.py
+
+
+Join the LiveKit room as the insurance representative and speak normally
